@@ -1,6 +1,6 @@
 import { drawCard, type CardView } from "./card";
 import { QUIZ_SIZE, TYPES, WORDS } from "./copy";
-import { REDUCE, burst, celebrate } from "./fx";
+import { burst, celebrate } from "./fx";
 import { H, W, loadDrawnFonts } from "./pen";
 import { SEEDS, chosung, decodeLink, encodeLink, makeQuiz, sameWord, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
@@ -44,10 +44,6 @@ const mark = (t: string) => {
 
 // 정답률 숫자를 막대와 함께 0부터 올린다
 function countUp(node: HTMLElement, to: number) {
-  if (REDUCE) {
-    node.textContent = `${to}%`;
-    return;
-  }
   const t0 = performance.now() + 700;
   const step = (now: number) => {
     const p = Math.min(1, Math.max(0, (now - t0) / 1200));
@@ -256,7 +252,7 @@ function scan() {
   spin = window.setInterval(() => {
     el("scanword").textContent = quiz[k++ % quiz.length].word.word;
   }, 90);
-  timer = window.setTimeout(reveal, REDUCE ? 0 : 1800);
+  timer = window.setTimeout(reveal, 1800);
 }
 
 function reveal() {

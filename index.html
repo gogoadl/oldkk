@@ -183,7 +183,8 @@ dialog img{width:100%;max-height:66vh;object-fit:contain;display:block;margin-bo
 label{font-weight:600}
 textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
 @media(max-width:760px){#home,#result{grid-template-columns:minmax(0,1fr)}#poster,#holder{width:min(100%,340px);margin:auto}main{padding-top:22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 동작 줄이기 설정: 흐르는 배경, 떠다니기, 흔들기, 카드 뒤집기 같은 큰 움직임만 끄고 피드백 애니메이션은 남긴다 */
+@media(prefers-reduced-motion:reduce){#bg div,#ticker div,#poster,#stage,#holder,#stage.no,#opts button.bad{animation:none!important}}
 </style></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="ticker" aria-hidden="true"><div></div></div>
