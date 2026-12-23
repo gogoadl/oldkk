@@ -4,7 +4,7 @@
 
 웹 페이지:
 
-- https://oldkk.hyeonwoop-dev.workers.dev/ (Cloudflare. `npm run deploy`, 또는 시크릿 `CLOUDFLARE_API_TOKEN`이 있으면 master 푸시 때 자동)
+- https://oldkk.hyeonwoop-dev.workers.dev/ (Cloudflare Workers. 레포가 Cloudflare에 연결돼 있어 master에 푸시하면 자동 빌드/배포. 직접 배포는 `npm run deploy`)
 - https://gogoadl.github.io/oldkk/ (GitHub Pages. master에 푸시하면 자동 배포)
 
 원래 Claude 아티팩트로 만들어졌다: https://claude.ai/artifact/WkFmniafSY7KNQAZdwdsci. 아티팩트용은 `npm run build:artifact`로 빌드한다(공유 링크가 아티팩트 주소를 가리킴).
