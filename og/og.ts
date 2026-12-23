@@ -5,7 +5,7 @@ import { loadDrawnFonts } from "../src/pen";
 const c = document.getElementById("card") as HTMLCanvasElement;
 c.width = 1080;
 c.height = 1920;
-const v = { type: 4, correct: 8, total: 10, friend: null, sample: true };
+const v = { type: 3, correct: 7, total: 10, friend: null, sample: true };
 drawCard(c, v);
 await document.fonts.ready;
 await loadDrawnFonts();

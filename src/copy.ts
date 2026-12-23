@@ -48,10 +48,10 @@ export const QUIZ_SIZE = 10;
 
 // 정답 수가 min 이상인 마지막 타입이 결과. min 오름차순으로 둔다
 export const TYPES: ResultType[] = [
-  { min: 0, grade: "화석", line: "아직 PC통신 접속 중", sub: "전화 오면 인터넷 끊김" },
-  { min: 2, grade: "원조 늙크크", line: "폴더폰 접는 소리 들림", sub: "문자 80바이트에 맞춰 씀" },
-  { min: 4, grade: "늙크크", line: "아직 셀카봉 들고 서 있음", sub: "하나 둘 셋 김치" },
-  { min: 6, grade: "예비 늙크크", line: "본인은 최신인 줄 앎", sub: "업데이트 알림 계속 미루는 중" },
-  { min: 8, grade: "영크크", line: "10대랑 대화 가능", sub: "자랑하는 순간 늙크크임" },
+  { min: 0, grade: "화석", line: "1억 년 전 지층에서 발견됨", sub: "말 걸면 먼지 날림" },
+  { min: 2, grade: "원조 늙크크", line: "뼈만 남은 채 발굴 대기 중", sub: "손에 도토리 쥐고 굳어 있음" },
+  { min: 4, grade: "늙크크", line: "지층 깊이 잠들어 있음", sub: "깨우면 \"즐\" 하고 다시 잠" },
+  { min: 6, grade: "예비 늙크크", line: "허리까지 묻히는 중", sub: "본인은 최신인 줄 앎" },
+  { min: 8, grade: "영크크", line: "지표면에서 생존 중", sub: "자랑하는 순간 묻히기 시작함" },
   { min: 10, grade: "찐 10대", line: "판독 결과 이상 없음. 야르", sub: "혹시 지금 수업 시간 아님?" },
 ];

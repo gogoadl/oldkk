@@ -1,5 +1,5 @@
 import { TYPES } from "./copy";
-import { BLUE, DISPLAY, H, INK, LCD, MUTE, PALE, PINK, W, WHITE, createPen, type Pen } from "./pen";
+import { DISPLAY, H, INK, LCD, MUTE, PALE, PINK, SANS, W, WHITE, createPen, type Pen } from "./pen";
 
 export interface CardView {
   type: number; // TYPES의 번호
@@ -16,63 +16,239 @@ const round = ({ x }: Pen, X: number, Y: number, w: number, h: number, r: number
   x.fill();
 };
 
-// 기기 화면에 크게 띄우는 점수
-const score = (p: Pen, s: string, X: number, Y: number, size: number, color: string, max: number) =>
-  p.text(s, X, Y, size, { font: DISPLAY, color, align: "center", max });
+// 지층 단면. 위에서부터 젊은 층, 아래로 갈수록 오래된 층
+const GROUND = 420;
+const LAYER = 118;
+const LAYERS = ["#f3c98b", "#e3a86b", "#c98552", "#a1643d", "#6f4630", "#3f2b24"];
+const ERAS = ["2024", "2020", "2016", "2012", "2008", "2004"];
 
-// 화석: CRT 모니터
-function monitor(p: Pen, y: string) {
-  round(p, 170, 330, 740, 590, 50, "#e4dccb");
-  round(p, 220, 380, 640, 450, 34, INK);
-  score(p, y, 540, 680, 250, LCD, 560);
-  p.text("접속 중...", 260, 790, 40, { color: LCD });
-  p.dot(840, 876, 14, "#63d13e");
-  round(p, 440, 920, 200, 60, 0, "#cfc6b2");
-  round(p, 320, 975, 440, 44, 16, "#e4dccb");
-}
-
-// 원조 늙크크: 폴더폰
-function folder(p: Pen, y: string) {
-  p.rect(808, 250, 20, 110, INK);
-  p.dot(818, 250, 20, INK);
-  round(p, 250, 330, 580, 400, 60, INK);
-  round(p, 300, 380, 480, 290, 20, LCD);
-  score(p, y, 540, 590, 200, INK, 430);
-  p.rect(300, 700, 480, 44, "#3a3140");
-  round(p, 250, 730, 580, 330, 60, INK);
-  round(p, 460, 760, 160, 70, 35, PINK);
-  for (let i = 0; i < 9; i++) {
-    round(p, 310 + i % 3 * 160, 852 + Math.floor(i / 3) * 62, 140, 48, 20, "#4a4050");
-    p.text(i + 1, 380 + i % 3 * 160, 888 + Math.floor(i / 3) * 62, 34, { color: WHITE, align: "center" });
+function strata(p: Pen) {
+  const { x } = p;
+  LAYERS.forEach((color, i) => {
+    const top = GROUND + i * LAYER;
+    x.fillStyle = color;
+    x.beginPath();
+    x.moveTo(0, 1130);
+    for (let X = 0; X <= W; X += 20) x.lineTo(X, top + Math.sin(X / 90 + i * 1.7) * (i ? 14 : 0));
+    x.lineTo(W, 1130);
+    x.fill();
+    // 자갈
+    for (let k = 0; k < 9; k++) {
+      const X = (k * 137 + i * 251) % W, Y = top + 30 + (k * 53 + i * 31) % (LAYER - 40);
+      p.dot(X, Y, 6 + (k % 3) * 3, "#00000022");
+    }
+    p.text(ERAS[i], W - 50, top + 72, 34, { color: "#ffffffaa", align: "right" });
+  });
+  // 잔디
+  p.rect(0, GROUND - 14, W, 28, LCD);
+  p.rect(0, GROUND - 18, W, 6, INK);
+  for (let X = 10; X < W; X += 46) {
+    x.fillStyle = INK;
+    x.beginPath();
+    x.moveTo(X, GROUND - 16);
+    x.lineTo(X + 10, GROUND - 40);
+    x.lineTo(X + 20, GROUND - 16);
+    x.fill();
   }
 }
 
-// 늙크크: 홈 버튼 스마트폰
-function homeButton(p: Pen, y: string) {
-  round(p, 310, 270, 460, 790, 70, INK);
-  round(p, 335, 370, 410, 560, 6, BLUE);
-  round(p, 480, 312, 120, 14, 7, "#4a4050");
-  score(p, y, 540, 680, 180, WHITE, 370);
-  p.text("밀어서 잠금해제", 540, 880, 36, { color: WHITE, align: "center" });
-  p.dot(540, 994, 42, "#4a4050");
-  p.dot(540, 994, 33, INK);
+type Face = "cool" | "smile" | "nervous" | "sleep";
+
+// 동글동글한 캐릭터
+function blob(p: Pen, X: number, Y: number, face: Face, body: string, legs: boolean) {
+  const { x } = p;
+  if (legs) {
+    p.rect(X - 50, Y + 90, 22, 40, INK);
+    p.rect(X + 28, Y + 90, 22, 40, INK);
+  }
+  x.fillStyle = body;
+  x.strokeStyle = INK;
+  x.lineWidth = 12;
+  x.beginPath();
+  x.ellipse(X, Y, 95, 110, 0, 0, 7);
+  x.fill();
+  x.stroke();
+  x.lineCap = "round";
+  if (face === "cool") {
+    round(p, X - 78, Y - 48, 68, 40, 14, INK);
+    round(p, X + 10, Y - 48, 68, 40, 14, INK);
+    p.rect(X - 12, Y - 36, 24, 8, INK);
+  } else if (face === "sleep") {
+    for (const e of [-1, 1]) {
+      x.beginPath();
+      x.arc(X + e * 38, Y - 30, 16, 0.1, Math.PI - 0.1);
+      x.stroke();
+    }
+    p.text("Z", X + 110, Y - 90, 60, { font: DISPLAY, color: WHITE });
+    p.text("z", X + 165, Y - 140, 44, { font: DISPLAY, color: WHITE });
+  } else {
+    p.dot(X - 38, Y - 28, 14, INK);
+    p.dot(X + 38, Y - 28, 14, INK);
+  }
+  x.beginPath();
+  if (face === "nervous") {
+    x.moveTo(X - 40, Y + 32);
+    for (let k = 1; k <= 4; k++) x.lineTo(X - 40 + k * 20, Y + 32 + (k % 2 ? -12 : 0));
+    x.stroke();
+    // 식은땀
+    x.fillStyle = "#7d8bff";
+    x.beginPath();
+    x.moveTo(X + 92, Y - 70);
+    x.quadraticCurveTo(X + 118, Y - 30, X + 92, Y - 22);
+    x.quadraticCurveTo(X + 66, Y - 30, X + 92, Y - 70);
+    x.fill();
+  } else if (face !== "sleep") {
+    x.arc(X, Y + 12, 34, 0.25, Math.PI - 0.25);
+    x.stroke();
+  }
 }
 
-// 예비 늙크크부터: 전면 화면 스마트폰. fresh면 최신
-function fullScreen(p: Pen, y: string, fresh: boolean, note: string) {
-  round(p, 310, 260, 460, 810, 76, INK);
-  round(p, 330, 280, 420, 770, 58, fresh ? LCD : PINK);
-  round(p, 470, 302, 140, 36, 18, INK);
-  score(p, y, 540, 690, 190, fresh ? INK : WHITE, 380);
-  p.text(note, 540, 940, 34, { color: fresh ? INK : WHITE, align: "center" });
+function skeleton(p: Pen, X: number, Y: number) {
+  const { x } = p;
+  x.strokeStyle = INK;
+  x.lineWidth = 8;
+  for (let k = 0; k < 4; k++) {
+    round(p, X - 70 + k * 6, Y + 40 + k * 34, 140 - k * 12, 18, 9, "#f4ecd8");
+  }
+  p.rect(X - 7, Y + 30, 14, 160, "#f4ecd8");
+  x.fillStyle = "#f4ecd8";
+  x.beginPath();
+  x.ellipse(X, Y - 40, 70, 64, 0, 0, 7);
+  x.fill();
+  x.stroke();
+  p.dot(X - 26, Y - 44, 16, INK);
+  p.dot(X + 26, Y - 44, 16, INK);
+  for (let k = -2; k <= 2; k++) p.rect(X + k * 14 - 4, Y - 8, 8, 18, INK);
 }
 
-function device(p: Pen, type: number, y: string) {
-  if (type === 0) monitor(p, y);
-  else if (type === 1) folder(p, y);
-  else if (type === 2) homeButton(p, y);
-  else if (type === 3) fullScreen(p, y, false, "업데이트가 필요합니다");
-  else fullScreen(p, y, true, type === 4 ? "업데이트 완료" : "최신 버전입니다");
+function ammonite(p: Pen, X: number, Y: number) {
+  const { x } = p;
+  p.dot(X, Y, 96, "#e8d3a8");
+  x.strokeStyle = INK;
+  x.lineWidth = 10;
+  x.beginPath();
+  for (let t = 0; t < Math.PI * 6; t += 0.1) {
+    const r = 6 + t * 4.6;
+    t ? x.lineTo(X + Math.cos(t) * r, Y + Math.sin(t) * r) : x.moveTo(X, Y);
+  }
+  x.stroke();
+  x.beginPath();
+  x.arc(X, Y, 96, 0, 7);
+  x.stroke();
+}
+
+function sparkle(p: Pen, X: number, Y: number, r: number) {
+  const { x } = p;
+  x.fillStyle = WHITE;
+  x.strokeStyle = INK;
+  x.lineWidth = 6;
+  x.beginPath();
+  x.moveTo(X, Y - r);
+  x.quadraticCurveTo(X, Y, X + r, Y);
+  x.quadraticCurveTo(X, Y, X, Y + r);
+  x.quadraticCurveTo(X, Y, X - r, Y);
+  x.quadraticCurveTo(X, Y, X, Y - r);
+  x.fill();
+  x.stroke();
+}
+
+const BONE = "#f4ecd8";
+
+// 지층 속 장식 화석: 물고기 뼈, 공룡 뼈, 작은 암모나이트
+function fossils(p: Pen) {
+  const { x } = p;
+  x.strokeStyle = BONE;
+  x.lineCap = "round";
+  // 물고기 뼈
+  const fx = 800, fy = GROUND + LAYER * 0.6;
+  x.lineWidth = 8;
+  x.beginPath();
+  x.moveTo(fx - 70, fy);
+  x.lineTo(fx + 50, fy);
+  for (let k = 0; k < 5; k++) {
+    x.moveTo(fx - 50 + k * 22, fy - 26);
+    x.lineTo(fx - 50 + k * 22, fy + 26);
+  }
+  x.moveTo(fx - 70, fy);
+  x.lineTo(fx - 100, fy - 26);
+  x.moveTo(fx - 70, fy);
+  x.lineTo(fx - 100, fy + 26);
+  x.stroke();
+  p.dot(fx + 62, fy, 20, BONE);
+  p.dot(fx + 66, fy - 4, 5, INK);
+  // 공룡 뼈
+  const bx = 810, by = GROUND + LAYER * 3.5;
+  x.lineWidth = 22;
+  x.beginPath();
+  x.moveTo(bx - 60, by + 14);
+  x.lineTo(bx + 60, by - 14);
+  x.stroke();
+  for (const [dx, dy] of [[-66, 0], [-58, 28], [58, -28], [66, 0]]) p.dot(bx + dx, by + dy, 17, BONE);
+  // 작은 암모나이트
+  const ax = 820, ay = GROUND + LAYER * 5 + 60;
+  p.dot(ax, ay, 40, "#cdb58a");
+  x.strokeStyle = "#3f2b24";
+  x.lineWidth = 6;
+  x.beginPath();
+  for (let t = 0; t < Math.PI * 5; t += 0.15) {
+    const r = 3 + t * 2.3;
+    t ? x.lineTo(ax + Math.cos(t) * r, ay + Math.sin(t) * r) : x.moveTo(ax, ay);
+  }
+  x.stroke();
+}
+
+function sun(p: Pen) {
+  const { x } = p;
+  x.strokeStyle = INK;
+  x.lineWidth = 8;
+  for (let k = 0; k < 8; k++) {
+    const t = k * Math.PI / 4;
+    x.beginPath();
+    x.moveTo(880 + Math.cos(t) * 70, 300 + Math.sin(t) * 70);
+    x.lineTo(880 + Math.cos(t) * 92, 300 + Math.sin(t) * 92);
+    x.stroke();
+  }
+  p.dot(880, 300, 52, "#ffd84a");
+  x.beginPath();
+  x.arc(880, 300, 52, 0, 7);
+  x.stroke();
+}
+
+// 캐릭터 옆 깊이 표지판
+function tag(p: Pen, s: string, Y: number) {
+  const { x } = p;
+  x.font = `700 40px ${SANS}`;
+  const w = x.measureText(s).width + 48;
+  round(p, 66, Y - 46, w + 8, 80, 18, INK);
+  round(p, 60, Y - 52, w, 80, 18, WHITE);
+  x.strokeStyle = INK;
+  x.lineWidth = 6;
+  x.beginPath();
+  x.roundRect(60, Y - 52, w, 80, 18);
+  x.stroke();
+  p.text(s, 60 + w / 2, Y + 2, 40, { weight: 700, align: "center" });
+}
+
+const DEPTH = ["지하 1억 m", "지하 3,000m", "지하 300m", "허리까지 묻힘", "지표면 생존", "공중 부양 중"];
+
+// 타입이 낮을수록 깊이 묻혀 화석이 된다
+function scene(p: Pen, type: number) {
+  const X = 600;
+  if (type < 5) sun(p);
+  if (type === 3) blob(p, X, GROUND - 10, "nervous", "#ffd0e3", false);
+  strata(p);
+  fossils(p);
+  if (type === 5) {
+    blob(p, X, 250, "cool", LCD, true);
+    sparkle(p, X - 170, 200, 34);
+    sparkle(p, X + 160, 300, 26);
+    sparkle(p, X + 190, 150, 20);
+  } else if (type === 4) blob(p, X, GROUND - 150, "smile", LCD, true);
+  else if (type === 2) blob(p, X, GROUND + LAYER * 2 + 60, "sleep", "#d9c7cf", false);
+  else if (type === 1) skeleton(p, X, GROUND + LAYER * 4 - 10);
+  else if (type === 0) ammonite(p, X, GROUND + LAYER * 5 - 10);
+  const tagY = [GROUND + LAYER * 5 - 10, GROUND + LAYER * 4, GROUND + LAYER * 2 + 60, GROUND - 90, GROUND - 150, 260][type];
+  tag(p, DEPTH[type], tagY);
 }
 
 // 카드를 그리고, 화면 낭독용 설명을 돌려준다
@@ -81,8 +257,8 @@ export function drawCard(c: HTMLCanvasElement, v: CardView): string {
   p.rect(0, 0, W, H, WHITE);
   p.rect(0, 0, W, 1130, PALE);
   p.text("늙크크 판독기", 80, 150, 72, { font: DISPLAY });
-  p.text(v.sample ? "예시" : "10대 말 이해력", W - 80, 146, 42, { align: "right", color: MUTE });
-  device(p, v.type, `${v.correct}/${v.total}`);
+  scene(p, v.type);
+  p.text(v.sample ? "예시" : `${v.correct}/${v.total}`, W - 80, 146, 42, { align: "right", color: MUTE });
   p.text(t.grade, W / 2, 1310, 160, { font: DISPLAY, color: PINK, align: "center", max: 920 });
   p.text(t.line, W / 2, 1420, 62, { weight: 700, align: "center", max: 920 });
   p.text(t.sub, W / 2, 1500, 48, { color: MUTE, align: "center", max: 920 });
