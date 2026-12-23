@@ -1,0 +1,39 @@
+// 정적 사이트 + 익명 통계 수집 엔드포인트(POST /api/e)
+interface Env {
+  ASSETS: Fetcher;
+  DB: D1Database;
+}
+
+const EVENTS = new Set(["view", "start", "answer", "finish", "share", "save", "again"]);
+// 통계를 받는 사이트. 다른 곳에서 보낸 건 버린다
+const HOSTS = new Set(["oldkk.hyeonwoop-dev.workers.dev", "gogoadl.github.io", "localhost", "127.0.0.1"]);
+
+const cors = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin ?? "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  Vary: "Origin",
+});
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname !== "/api/e") return env.ASSETS.fetch(req);
+    const origin = req.headers.get("Origin");
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
+    if (req.method !== "POST") return new Response("POST only", { status: 405 });
+    const host = origin ? new URL(origin).hostname : "";
+    const body = await req.text();
+    if (!HOSTS.has(host) || body.length > 2000) return new Response(null, { status: 204, headers: cors(origin) });
+    try {
+      const e = JSON.parse(body) as { sid?: unknown; event?: unknown; data?: unknown };
+      if (typeof e.sid !== "string" || e.sid.length > 40 || typeof e.event !== "string" || !EVENTS.has(e.event)) throw 0;
+      await env.DB.prepare("INSERT INTO events (ts, host, sid, event, data) VALUES (?, ?, ?, ?, ?)")
+        .bind(Date.now(), host, e.sid, e.event, e.data === undefined ? null : JSON.stringify(e.data))
+        .run();
+    } catch {
+      // 잘못된 요청은 조용히 버린다
+    }
+    return new Response(null, { status: 204, headers: cors(origin) });
+  },
+};

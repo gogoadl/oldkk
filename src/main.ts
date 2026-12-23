@@ -4,6 +4,7 @@ import { REDUCE, burst, celebrate } from "./fx";
 import { H, W, loadDrawnFonts } from "./pen";
 import { SEEDS, chosung, decodeLink, encodeLink, makeQuiz, sameWord, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
+import { track } from "./stats";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = el<HTMLCanvasElement>("card");
@@ -75,6 +76,7 @@ async function paint(v: CardView) {
 
 function begin(next: number) {
   seed = next;
+  track("start", { seed, vs: !!friend });
   quiz = makeQuiz(seed);
   right = [];
   streak = 0;
@@ -206,6 +208,7 @@ function answer(b: HTMLButtonElement | null, ok: boolean, late = false) {
   el("timebar").classList.add("stop");
   const q = quiz[right.length];
   right.push(ok);
+  track("answer", { n: right.length, word: q.word.word, kind: q.kind, ok, late });
   for (const o of opts.querySelectorAll("button")) {
     o.disabled = true;
     if (o.dataset.answer === "true") o.classList.add("good");
@@ -231,6 +234,7 @@ function answer(b: HTMLButtonElement | null, ok: boolean, late = false) {
 function finish() {
   const correct = right.filter(Boolean).length;
   result = { type: typeFor(correct), correct, total: quiz.length, friend: friend?.correct ?? null, sample: false };
+  track("finish", { seed, correct, type: TYPES[result.type].grade, vs: friend?.correct ?? null });
   say("");
   el("words").replaceChildren(...quiz.map((q, i) => ({ q, ok: right[i] })).map(({ q, ok }) => {
     const li = document.createElement("li"), w = document.createElement("b"), a = document.createElement("span"), m = document.createElement("i");
@@ -280,6 +284,7 @@ function reveal() {
 el("start").onclick = () => begin(friend?.seed ?? Math.floor(Math.random() * SEEDS));
 // 방금 푼 것과 다른 시드로
 el("again").onclick = () => {
+  track("again");
   friend = null;
   begin((seed + 1 + Math.floor(Math.random() * (SEEDS - 1))) % SEEDS);
 };
@@ -289,6 +294,7 @@ el("quit").onclick = () => {
   home();
 };
 el("save").onclick = async () => {
+  track("save", { correct: result?.correct });
   if (await saveImage(canvas, `oldkk-${result?.correct ?? ""}.png`) === "manual") {
     el<HTMLImageElement>("shot").src = canvas.toDataURL("image/png");
     el<HTMLDialogElement>("imgdlg").showModal();
@@ -299,6 +305,7 @@ el("share").onclick = async () => {
   const url = pageUrl() + encodeLink(seed, result.correct),
     text = `나 10대 말 ${result.correct}/${result.total} 맞혀서 "${TYPES[result.type].grade}" 나옴 ㅋㅋ 너는?`,
     r = await shareLink(text, url);
+  track("share", { correct: result.correct, how: r });
   if (r === "copied") say("링크 복사됨. 친구한테 붙여넣으면 끝.");
   if (r === "manual") {
     const t = el<HTMLTextAreaElement>("link");
@@ -340,3 +347,4 @@ el("ticker").firstElementChild!.textContent = `${tick}  ·  ${tick}  ·  `;
 
 addEventListener("hashchange", boot);
 boot();
+track("view", { vs: !!friend, ref: document.referrer ? new URL(document.referrer).hostname : "" });

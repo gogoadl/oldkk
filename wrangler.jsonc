@@ -5,8 +5,20 @@
   "observability": {
     "enabled": true
   },
+  // /api/e 로 들어오는 통계 이벤트만 처리하고 나머지는 정적 파일
+  "main": "worker/index.ts",
   // npm run build 결과물만 올린다
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oldkk-stats",
+      "database_id": "fe82f460-cf2d-4205-aa3e-9fdddb079c25",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
