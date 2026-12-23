@@ -6,10 +6,13 @@
     "build": "node build.mjs",
     "build:artifact": "node build.mjs --artifact",
     "typecheck": "tsc --noEmit",
-    "og": "esbuild og/og.ts --bundle --format=esm --target=es2022 --outfile=og/og.js && python3 -m http.server 8123"
+    "og": "esbuild og/og.ts --bundle --format=esm --target=es2022 --outfile=og/og.js && python3 -m http.server 8123",
+    "deploy": "SITE_URL=https://oldkk.hyeonwoop-dev.workers.dev/ npm run build && wrangler deploy",
+    "preview": "npm run build && wrangler dev"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

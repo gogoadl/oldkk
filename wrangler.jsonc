@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oldkk",
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true
+  },
+  // npm run build 결과물만 올린다
+  "assets": {
+    "directory": "./dist"
+  }
+}

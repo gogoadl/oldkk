@@ -2,7 +2,10 @@
 
 요즘 10대가 쓰는 말 10개의 뜻을 맞히는 퀴즈. 맞힌 개수에 따라 화석, 원조 늙크크, 늙크크, 예비 늙크크, 영크크, 찐 10대 중 한 타입이 휴대폰 모양 카드로 나오고, 친구에게 같은 문제 링크를 보내 비교할 수 있다.
 
-웹 페이지: https://gogoadl.github.io/oldkk/ (master에 푸시하면 GitHub Pages로 자동 배포)
+웹 페이지:
+
+- https://oldkk.hyeonwoop-dev.workers.dev/ (Cloudflare. `npm run deploy`, 또는 시크릿 `CLOUDFLARE_API_TOKEN`이 있으면 master 푸시 때 자동)
+- https://gogoadl.github.io/oldkk/ (GitHub Pages. master에 푸시하면 자동 배포)
 
 원래 Claude 아티팩트로 만들어졌다: https://claude.ai/artifact/WkFmniafSY7KNQAZdwdsci. 아티팩트용은 `npm run build:artifact`로 빌드한다(공유 링크가 아티팩트 주소를 가리킴).
 
