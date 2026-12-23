@@ -121,7 +121,14 @@ function scene(q: Question) {
   const box = el("scene");
   box.className = q.kind;
   box.replaceChildren();
-  if (q.kind === "picture") box.textContent = q.word.pic!;
+  if (q.kind === "picture") q.word.pic!.forEach(([icon, label], n) => {
+    if (n) box.append(Object.assign(document.createElement("i"), { textContent: "→" }));
+    const d = document.createElement("div"), e = document.createElement("span"), t = document.createElement("small");
+    e.textContent = icon;
+    t.textContent = label;
+    d.append(e, t);
+    box.append(d);
+  });
   else if (q.kind === "situation") box.textContent = q.word.situation!;
   else if (q.kind === "chat") box.append(...q.word.chat!.map(([t, me]) => {
     const d = document.createElement("div");

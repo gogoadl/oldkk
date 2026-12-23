@@ -76,7 +76,11 @@ h1{font-size:clamp(36px,6.4vw,60px);white-space:pre-line}
 #kind{position:absolute;left:12px;top:12px;padding:3px 10px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-size:13px;font-weight:700}
 #scene:empty,#word:empty{display:none}
 #scene{margin:14px auto 4px;max-width:460px}
-#scene.picture{font-size:clamp(52px,15vw,84px);line-height:1.2;letter-spacing:4px}
+#scene.picture{display:flex;align-items:center;justify-content:center;gap:6px}
+#scene.picture div{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;max-width:130px;padding:10px 6px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+#scene.picture span{font-size:clamp(36px,11vw,54px);line-height:1}
+#scene.picture small{font-size:14px;font-weight:700;line-height:1.3}
+#scene.picture i{font-style:normal;font-weight:700;font-size:20px}
 #scene.situation{padding:16px 18px;border:3px solid var(--ink);border-radius:18px;background:#fff;font-size:clamp(19px,5vw,24px);font-weight:700;line-height:1.45;box-shadow:5px 5px 0 var(--ink)}
 #scene.chat{display:flex;flex-direction:column;gap:8px;padding:14px;border:3px solid var(--ink);border-radius:18px;background:#b9cfe3;text-align:left}
 #scene.chat div{max-width:85%;padding:8px 12px;border-radius:14px;background:#fff;font-size:17px;font-weight:600}
