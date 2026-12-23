@@ -1,4 +1,4 @@
-import { QUIZ_SIZE, TYPES, WORDS, type Word } from "./copy";
+import { FAKES, QUIZ_SIZE, TYPES, WORDS, type Word } from "./copy";
 
 // 문제 세트 수. 시드가 같으면 친구와 같은 문제를 푼다
 export const SEEDS = 100;
@@ -53,7 +53,9 @@ export function makeQuiz(seed: number): Question[] {
     used.add(word);
     if (kind === "meaning") return { word, kind, options: shuffle([word.answer, ...word.wrong], r), correct: word.answer };
     if (kind === "chosung") return { word, kind, options: [], correct: word.word };
-    const others = shuffle(WORDS.filter((w) => w !== word), r).slice(0, 3).map((w) => w.word);
+    // 진짜 단어 하나와 그럴듯한 가짜 단어 둘을 섞어 소거법으로 못 풀게 한다
+    const real = shuffle(WORDS.filter((w) => w !== word), r)[0].word;
+    const others = [real, ...shuffle(FAKES, r).slice(0, 2)];
     return { word, kind, options: shuffle([word.word, ...others], r), correct: word.word };
   });
 }
