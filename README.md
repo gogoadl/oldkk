@@ -22,3 +22,8 @@ npm run build   # dist/index.html 한 파일로 나온다
 - `src/card.ts`, `src/pen.ts`: 결과 카드 캔버스 그리기
 - `src/share.ts`: 카드 저장, 링크 복사
 - `src/main.ts`: 화면 전환과 이벤트
+- `public/`: 그대로 복사되는 정적 파일. `og.png`는 링크 미리보기(카카오톡 등) 이미지
+
+## 링크 미리보기 이미지 다시 만들기
+
+`npm run og`로 `og/og.html`을 띄운 뒤 http://127.0.0.1:8123/og/og.html 을 1200x630 창에서 캡처해 `public/og.png`로 저장한다.

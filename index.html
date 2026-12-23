@@ -3,6 +3,17 @@
 <title>늙크크 판독기</title>
 <meta name="claude:search" content="요즘 10대가 쓰는 말 10개의 뜻을 맞히면 맞힌 개수에 따라 화석부터 찐 10대까지 여섯 가지 타입으로 판독해 주는 퀴즈. 분홍 바탕에 휴대폰 화면 모양의 결과 카드가 나오고, 친구에게 같은 문제를 보내 비교한다. 신조어 테스트, 10대 말 퀴즈, 밈 퀴즈, slang quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="너, 요즘 10대 말 알아듣냐? 신조어 10문제로 화석부터 찐 10대까지 판독해 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="늙크크 판독기">
+<meta property="og:title" content="늙크크 판독기 | 너, 요즘 10대 말 알아듣냐">
+<meta property="og:description" content="신조어 10문제로 화석부터 찐 10대까지 판독해 드려요. 친구랑 같은 문제로 붙어 보세요.">
+<meta property="og:url" content="https://gogoadl.github.io/oldkk/">
+<meta property="og:image" content="https://gogoadl.github.io/oldkk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="늙크크 판독기: 너, 요즘 10대 말 알아듣냐">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>:root{color-scheme:light;--pink:#ff5fa2;--ink:#19141c;--lcd:#d3f36b}
 *{box-sizing:border-box;min-width:0}
@@ -92,6 +103,34 @@ body[data-view=quiz] footer,body[data-view=scan] footer{display:none}
 @keyframes mesh{to{background-position:100% 100%}}
 @keyframes stamp{0%{opacity:0;transform:rotate(10deg) scale(2.6)}60%{opacity:1;transform:rotate(10deg) scale(.9)}100%{opacity:1;transform:rotate(10deg)}}
 @keyframes blink{50%{opacity:.25}}
+#ticker{position:relative;z-index:2;overflow:hidden;background:var(--ink);color:var(--lcd);border-bottom:3px solid #000;font:400 17px/1 "Black Han Sans","Noto Sans CJK KR",sans-serif;padding:11px 0}
+#ticker div{width:max-content;white-space:nowrap;animation:flow 50s linear infinite}
+body[data-view=quiz] #ticker,body[data-view=scan] #ticker{display:none}
+.main{border:3px solid #000;box-shadow:6px 6px 0 #000}
+.main:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:9px 9px 0 #000}
+.main:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+#start{background:var(--lcd);color:var(--ink);font-size:22px}
+#start::after{content:" →"}
+mark{display:inline-block;margin:.06em 0;padding:0 .14em;border:3px solid #000;border-radius:.18em;background:var(--lcd);color:var(--ink);box-shadow:5px 5px 0 #000;transform:rotate(-2deg)}
+.lead{margin:18px 0 16px}
+#chips{list-style:none;margin:0 0 28px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#chips li{padding:4px 14px;border:2px solid #000;border-radius:99px;background:#fff;font-weight:700;font-size:15px;box-shadow:3px 3px 0 #000;animation:rise .6s backwards}
+#chips li:nth-child(1){transform:rotate(-3deg);animation-delay:.3s}#chips li:nth-child(2){transform:rotate(2deg);animation-delay:.36s}
+#chips li:nth-child(3){transform:rotate(-1deg);animation-delay:.42s}#chips li:nth-child(4){transform:rotate(3deg);animation-delay:.48s}
+#poster canvas,#holder canvas{border:3px solid #000;box-shadow:10px 10px 0 #000}
+.tag{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:99px;background:var(--ink);color:var(--lcd);font-weight:700;font-size:14px;transform:rotate(-2deg)}
+#rtitle{font-size:clamp(34px,5vw,52px);margin:0 0 18px}
+#meter{position:relative;height:46px;margin-bottom:16px;border:3px solid #000;border-radius:14px;overflow:hidden;background:#fff;box-shadow:5px 5px 0 #000}
+#meterbar{height:100%;width:0;background:var(--lcd);transition:width 1.2s .7s cubic-bezier(.2,.8,.2,1)}
+#meter span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}
+#types{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#types li{padding:2px 10px;border:2px solid #000;border-radius:99px;background:#ffffff99;font-size:13px;font-weight:700;opacity:.55}
+#types li.me{background:var(--ink);color:var(--lcd);opacity:1;transform:rotate(-3deg) scale(1.1)}
+.two button{border:3px solid #000;box-shadow:4px 4px 0 #000}
+#words{display:grid;gap:8px;border:0}
+#words li{align-items:center;padding:10px 14px;border:2px solid #000;border-radius:14px;background:#fff;box-shadow:4px 4px 0 #000}
+#words i,#words .miss i{padding:2px 10px;border-radius:99px;background:var(--lcd);color:var(--ink);font-size:13px}
+#words .miss i{background:var(--ink);color:#fff}
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);color:var(--ink)}
 dialog p{margin:0 0 10px}
 dialog img{width:100%;max-height:66vh;object-fit:contain;display:block;margin-bottom:12px;border:1px solid var(--ink)}
@@ -101,10 +140,12 @@ textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;bo
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="bg" aria-hidden="true"></div>
+<div id="ticker" aria-hidden="true"><div></div></div>
 <main>
 <section id="home">
  <div><h1 id="title">너, 요즘 10대 말 알아듣냐</h1>
   <p class="lead">요즘 10대가 쓰는 말 10개 뜻만 맞히면 돼요. 가입도 입력도 없고 1분이면 판독이 끝나요.</p>
+  <ul id="chips"><li>1분 컷</li><li>가입 없음</li><li>결과 타입 6가지</li><li>친구랑 같은 문제로 대결</li></ul>
   <button id="start" class="main">판독 시작</button></div>
  <div id="poster"><canvas id="card" role="img"></canvas></div>
 </section>
@@ -120,7 +161,11 @@ textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;bo
 </section>
 <section id="result" hidden>
  <div id="holder"></div>
- <div><button id="share" class="main">친구도 판독하기</button>
+ <div><p class="tag">판독 완료</p>
+  <h2 id="rtitle"></h2>
+  <div id="meter"><div id="meterbar"></div><span><b>10대 말 이해도</b><b id="pct">0%</b></span></div>
+  <ol id="types"></ol>
+  <button id="share" class="main">친구도 판독하기</button>
   <div class="two"><button id="save">카드 저장</button><button id="again">다른 문제로 다시</button></div>
   <p id="msg" role="status"></p>
   <h2>정답 보기</h2><ul id="words"></ul></div>

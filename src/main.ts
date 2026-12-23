@@ -33,6 +33,27 @@ const restart = (e: HTMLElement, cls: string) => {
   e.classList.add(cls);
 };
 
+const mark = (t: string) => {
+  const m = document.createElement("mark");
+  m.textContent = t;
+  return m;
+};
+
+// 정답률 숫자를 막대와 함께 0부터 올린다
+function countUp(node: HTMLElement, to: number) {
+  if (REDUCE) {
+    node.textContent = `${to}%`;
+    return;
+  }
+  const t0 = performance.now() + 700;
+  const step = (now: number) => {
+    const p = Math.min(1, Math.max(0, (now - t0) / 1200));
+    node.textContent = `${Math.round(to * (1 - (1 - p) ** 3))}%`;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 const say = (t: string) => {
   msg.textContent = t;
 };
@@ -152,6 +173,18 @@ function reveal() {
   void paint(result);
   show("result");
   restart(el("holder"), "reveal");
+  const pct = Math.round(result.correct / result.total * 100), bar = el("meterbar");
+  el("rtitle").replaceChildren("당신은 ", mark(TYPES[result.type].grade));
+  bar.style.width = "0";
+  void bar.offsetWidth;
+  bar.style.width = `${pct}%`;
+  countUp(el("pct"), pct);
+  el("types").replaceChildren(...TYPES.map((t, i) => {
+    const li = document.createElement("li");
+    li.textContent = t.grade;
+    if (i === result!.type) li.className = "me";
+    return li;
+  }));
   if (result.type >= 4) window.setTimeout(celebrate, 350);
 }
 
@@ -191,7 +224,7 @@ function home() {
   result = null;
   el("poster").append(canvas);
   const correct = friend?.correct ?? 5;
-  el("title").textContent = friend ? `친구는 10대 말\n${correct}개 알아들었다. 너는?` : "너, 요즘 10대 말\n알아듣냐";
+  el("title").replaceChildren(...friend ? ["친구는 10대 말\n", mark(`${correct}개`), " 알아들었다.\n너는?"] : ["너, 요즘 ", mark("10대 말"), "\n알아듣냐"]);
   el("start").textContent = friend ? "같은 문제로 붙기" : "판독 시작";
   void paint({ type: typeFor(correct), correct, total: QUIZ_SIZE, friend: null, sample: true });
   show("home");
@@ -210,6 +243,9 @@ el("bg").replaceChildren(...[0, 1, 2, 3].map((row) => {
   d.textContent = `${line}  ${line}  `;
   return d;
 }));
+
+const tick = ["지금 판독 중", ...WORDS.map((w) => w.word)].join("  ·  ");
+el("ticker").firstElementChild!.textContent = `${tick}  ·  ${tick}  ·  `;
 
 addEventListener("hashchange", boot);
 boot();
