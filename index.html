@@ -65,6 +65,23 @@ h1{font-size:clamp(36px,6.4vw,60px);white-space:pre-line}
 #stage.no #stamp{background:var(--ink);color:#fff}
 #stamp.go{animation:stamp .5s cubic-bezier(.2,.9,.3,1.4) both}
 #hint{margin:12px 0 0;font-weight:600}
+#kind{position:absolute;left:12px;top:12px;padding:3px 10px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-size:13px;font-weight:700}
+#scene:empty,#word:empty{display:none}
+#scene{margin:14px auto 4px;max-width:460px}
+#scene.picture{font-size:clamp(52px,15vw,84px);line-height:1.2;letter-spacing:4px}
+#scene.situation{padding:16px 18px;border:3px solid var(--ink);border-radius:18px;background:#fff;font-size:clamp(19px,5vw,24px);font-weight:700;line-height:1.45;box-shadow:5px 5px 0 var(--ink)}
+#scene.chat{display:flex;flex-direction:column;gap:8px;padding:14px;border:3px solid var(--ink);border-radius:18px;background:#b9cfe3;text-align:left}
+#scene.chat div{max-width:85%;padding:8px 12px;border-radius:14px;background:#fff;font-size:17px;font-weight:600}
+#scene.chat div.me{align-self:flex-end;background:#ffe34d}
+#scene.chat u{display:inline-block;min-width:3.2em;margin:0 4px;border-radius:8px;background:var(--ink);color:var(--lcd);text-decoration:none;text-align:center}
+#scene.chosung{font-size:17px;font-weight:600}
+#scene + #word{margin-top:8px}
+#scene.chat + #word,#scene.picture + #word,#scene.situation + #word{font-size:clamp(34px,9vw,52px)}
+#scene.pop{animation:pop .55s cubic-bezier(.2,.9,.3,1.4) both}
+.typed{display:grid;grid-template-columns:1fr auto;gap:10px}
+.typed input{min-width:0;min-height:56px;padding:0 16px;border:3px solid var(--lcd);border-radius:16px;background:#251e2a;color:#fff;font:700 20px/1 inherit}
+.typed input:disabled{opacity:.6}
+#opts .typed button{justify-content:center;background:var(--lcd);color:var(--ink);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:0 20px}
 #opts{display:grid;gap:10px}
 #opts button{display:flex;align-items:center;gap:12px;text-align:left;background:#251e2a;color:#fff;border:2px solid #ffffff1f;padding:10px 14px}
 #opts button:hover:not(:disabled){border-color:var(--lcd);box-shadow:5px 5px 0 var(--lcd)}
@@ -168,7 +185,7 @@ textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;bo
 </section>
 <section id="quiz" hidden>
  <div class="top"><button id="quit">그만</button><div id="segs"></div><span id="combo"></span><span id="count">1 / 10</span></div>
- <div id="stage" aria-live="polite"><div id="stamp" aria-hidden="true"></div><div id="word"></div><p id="hint"></p></div>
+ <div id="stage" aria-live="polite"><div id="stamp" aria-hidden="true"></div><span id="kind"></span><div id="scene"></div><div id="word"></div><p id="hint"></p></div>
  <div id="opts"></div>
 </section>
 <section id="scan" hidden>

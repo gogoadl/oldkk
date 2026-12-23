@@ -3,10 +3,19 @@ import { QUIZ_SIZE, TYPES, WORDS, type Word } from "./copy";
 // 문제 세트 수. 시드가 같으면 친구와 같은 문제를 푼다
 export const SEEDS = 100;
 
+// meaning: 단어 보고 뜻 고르기, picture: 그림 보고 단어, situation: 상황 보고 단어,
+// chat: 채팅 빈칸에 단어, chosung: 초성과 뜻 보고 단어 입력
+export type Kind = "meaning" | "picture" | "situation" | "chat" | "chosung";
+
 export interface Question {
   word: Word;
-  options: string[];
+  kind: Kind;
+  options: string[]; // chosung은 비어 있음
+  correct: string; // 고르면 정답인 보기 (chosung은 단어)
 }
+
+// 한 판의 문제 타입 구성
+const MIX: Kind[] = ["meaning", "meaning", "meaning", "picture", "picture", "situation", "situation", "chat", "chat", "chosung"];
 
 function random(seed: number) {
   let s = seed * 7919 + 17;
@@ -22,11 +31,43 @@ function shuffle<T>(list: T[], r: () => number): T[] {
   return a;
 }
 
+const HANGUL = /^[가-힣 ]+$/;
+
+function fits(w: Word, k: Kind) {
+  if (k === "picture") return !!w.pic;
+  if (k === "situation") return !!w.situation;
+  if (k === "chat") return !!w.chat;
+  if (k === "chosung") return HANGUL.test(w.word);
+  return true;
+}
+
 export function makeQuiz(seed: number): Question[] {
   const r = random(seed);
   for (let i = 0; i < 5; i++) r();
-  return shuffle(WORDS, r).slice(0, QUIZ_SIZE).map((word) => ({ word, options: shuffle([word.answer, ...word.wrong], r) }));
+  const pool = shuffle(WORDS, r);
+  const used = new Set<Word>();
+  return shuffle(MIX, r).slice(0, QUIZ_SIZE).map((want) => {
+    let word = pool.find((w) => !used.has(w) && fits(w, want));
+    const kind = word ? want : "meaning";
+    word ??= pool.find((w) => !used.has(w))!;
+    used.add(word);
+    if (kind === "meaning") return { word, kind, options: shuffle([word.answer, ...word.wrong], r), correct: word.answer };
+    if (kind === "chosung") return { word, kind, options: [], correct: word.word };
+    const others = shuffle(WORDS.filter((w) => w !== word), r).slice(0, 3).map((w) => w.word);
+    return { word, kind, options: shuffle([word.word, ...others], r), correct: word.word };
+  });
 }
+
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+export const chosung = (t: string) =>
+  [...t].map((c) => {
+    const n = c.charCodeAt(0) - 0xac00;
+    return n >= 0 && n < 11172 ? CHO[Math.floor(n / 588)] : c;
+  }).join("");
+
+// 띄어쓰기와 문장부호는 무시하고 비교
+const norm = (t: string) => t.replace(/[\s.,!?~]/g, "").toLowerCase();
+export const sameWord = (a: string, b: string) => norm(a) === norm(b) && norm(a) !== "";
 
 export function typeFor(correct: number): number {
   return TYPES.findLastIndex((t) => correct >= t.min);

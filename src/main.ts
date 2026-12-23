@@ -2,7 +2,7 @@ import { drawCard, type CardView } from "./card";
 import { QUIZ_SIZE, TYPES, WORDS } from "./copy";
 import { REDUCE, burst, celebrate } from "./fx";
 import { H, W, loadDrawnFonts } from "./pen";
-import { SEEDS, decodeLink, encodeLink, makeQuiz, typeFor, type Question } from "./quiz";
+import { SEEDS, chosung, decodeLink, encodeLink, makeQuiz, sameWord, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -85,11 +85,14 @@ function ask() {
   const i = right.length, q = quiz[i];
   el("count").textContent = `${i + 1} / ${quiz.length}`;
   segs();
-  el("word").textContent = q.word.word;
-  restart(el("word"), "pop");
-  el("hint").textContent = "이 말 뜻은?";
   el("stage").className = "";
   el("stamp").classList.remove("go");
+  el("kind").textContent = KIND[q.kind];
+  el("word").textContent = q.kind === "meaning" ? q.word.word : q.kind === "chosung" ? chosung(q.word.word) : "";
+  el("hint").textContent = HINT[q.kind];
+  scene(q);
+  restart(el(q.kind === "meaning" || q.kind === "chosung" ? "word" : "scene"), "pop");
+  if (q.kind === "chosung") return typing(q);
   opts.replaceChildren(...[...q.options, "모르겠음"].map((t, n) => {
     const b = document.createElement("button");
     b.textContent = t;
@@ -100,11 +103,63 @@ function ask() {
       k.textContent = "ABCD"[n];
       b.prepend(k);
     }
-    b.dataset.answer = String(t === q.word.answer);
+    b.dataset.answer = String(t === q.correct);
     if (n === 4) b.className = "skip";
-    b.onclick = () => answer(b, t === q.word.answer);
+    b.onclick = () => answer(b, t === q.correct);
     return b;
   }));
+}
+
+const KIND: Record<Question["kind"], string> = { meaning: "뜻 맞히기", picture: "그림 퀴즈", situation: "상황 퀴즈", chat: "채팅 빈칸", chosung: "초성 퀴즈" };
+const HINT: Record<Question["kind"], string> = { meaning: "이 말 뜻은?", picture: "이 그림에 딱 맞는 말은?", situation: "이럴 때 쓰는 말은?", chat: "빈칸에 들어갈 말은?", chosung: "" };
+
+// 그림, 상황, 채팅 문제의 본문
+function scene(q: Question) {
+  const box = el("scene");
+  box.className = q.kind;
+  box.replaceChildren();
+  if (q.kind === "picture") box.textContent = q.word.pic!;
+  else if (q.kind === "situation") box.textContent = q.word.situation!;
+  else if (q.kind === "chat") box.append(...q.word.chat!.map(([t, me]) => {
+    const d = document.createElement("div");
+    d.className = me ? "me" : "";
+    const [a, b] = t.split("___");
+    d.append(a);
+    if (b !== undefined) {
+      const blank = document.createElement("u");
+      blank.textContent = "?";
+      d.append(blank, b);
+    }
+    return d;
+  }));
+  else if (q.kind === "chosung") box.textContent = `뜻: ${q.word.answer}`;
+}
+
+// 초성 문제는 직접 입력한다
+function typing(q: Question) {
+  const f = document.createElement("form"), input = document.createElement("input"), go = document.createElement("button"), skip = document.createElement("button");
+  f.className = "typed";
+  input.placeholder = "정답 입력";
+  input.autocomplete = "off";
+  input.setAttribute("aria-label", "초성에 맞는 단어 입력");
+  go.textContent = "확인";
+  go.className = "main";
+  skip.type = "button";
+  skip.textContent = "모르겠음";
+  skip.className = "skip";
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return input.focus();
+    input.disabled = true;
+    answer(go, sameWord(input.value, q.correct));
+  };
+  skip.onclick = () => {
+    input.disabled = true;
+    answer(skip, false);
+  };
+  f.append(input, go);
+  opts.replaceChildren(f, skip);
+  input.focus({ preventScroll: true });
 }
 
 // 스토리형 진행 막대: 푼 칸은 정답/오답 색, 지금 칸은 깜빡임
@@ -135,7 +190,9 @@ function answer(b: HTMLButtonElement, ok: boolean) {
     burst(r.left + r.width / 2, r.top + r.height / 2, 20 + streak * 8, 1 + streak * 0.1);
   }
   el("stage").className = ok ? "ok" : "no";
-  el("hint").textContent = ok ? "정답!" : `땡! 정답은 "${q.word.answer}"`;
+  const reveal = q.kind === "meaning" ? q.word.answer : q.word.word;
+  el("hint").textContent = ok ? "정답!" : `땡! 정답은 "${reveal}"`;
+  if (q.kind !== "meaning") el("word").textContent = q.word.word;
   timer = window.setTimeout(() => right.length < quiz.length ? ask() : finish(), ok ? 1000 : 1500);
 }
 
