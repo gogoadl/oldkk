@@ -1,7 +1,7 @@
 import { drawCard, type CardView } from "./card";
-import { VERDICTS } from "./copy";
+import { QUIZ_SIZE, TYPES } from "./copy";
 import { H, W, loadDrawnFonts } from "./pen";
-import { SEEDS, decodeLink, encodeLink, makeQuiz, verdictFor, type Question } from "./quiz";
+import { SEEDS, decodeLink, encodeLink, makeQuiz, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -11,7 +11,7 @@ const opts = el("opts");
 canvas.width = W;
 canvas.height = H;
 
-let friend: { seed: number; index: number } | null = null;
+let friend: { seed: number; correct: number } | null = null;
 let seed = 0;
 let quiz: Question[] = [];
 let right: boolean[] = [];
@@ -69,24 +69,23 @@ function answer(b: HTMLButtonElement, ok: boolean) {
   }
   if (!ok) b.classList.add("bad");
   el("stage").className = ok ? "ok" : "no";
-  el("hint").textContent = `${ok ? "정답" : "땡"}. ${q.word.year}년쯤 유행한 말`;
+  el("hint").textContent = ok ? "정답!" : `땡! 정답은 "${q.word.answer}"`;
   timer = window.setTimeout(() => right.length < quiz.length ? ask() : finish(), ok ? 850 : 1500);
 }
 
 function finish() {
-  const { index, verdict } = verdictFor(quiz, right);
-  result = { index, verdict, correct: right.filter(Boolean).length, total: quiz.length, friend: friend?.index ?? null, sample: false };
+  const correct = right.filter(Boolean).length;
+  result = { type: typeFor(correct), correct, total: quiz.length, friend: friend?.correct ?? null, sample: false };
   el("holder").append(canvas);
   void paint(result);
   say("");
-  el("words").replaceChildren(...quiz.map((q, i) => ({ q, ok: right[i] })).sort((a, b) => a.q.word.year - b.q.word.year).map(({ q, ok }) => {
-    const li = document.createElement("li"), y = document.createElement("span"), w = document.createElement("b"), a = document.createElement("span"), m = document.createElement("i");
-    y.textContent = String(q.word.year);
+  el("words").replaceChildren(...quiz.map((q, i) => ({ q, ok: right[i] })).map(({ q, ok }) => {
+    const li = document.createElement("li"), w = document.createElement("b"), a = document.createElement("span"), m = document.createElement("i");
     w.textContent = q.word.word;
     a.textContent = q.word.answer;
     m.textContent = ok ? "맞힘" : "틀림";
     li.className = ok ? "" : "miss";
-    li.append(y, w, a, m);
+    li.append(w, a, m);
     return li;
   }));
   show("result");
@@ -103,15 +102,15 @@ el("quit").onclick = () => {
   home();
 };
 el("save").onclick = async () => {
-  if (await saveImage(canvas, `oldkk-${result?.verdict.year ?? ""}.png`) === "manual") {
+  if (await saveImage(canvas, `oldkk-${result?.correct ?? ""}.png`) === "manual") {
     el<HTMLImageElement>("shot").src = canvas.toDataURL("image/png");
     el<HTMLDialogElement>("imgdlg").showModal();
   }
 };
 el("share").onclick = async () => {
   if (!result) return;
-  const url = pageUrl() + encodeLink(seed, result.index), top = result.index === VERDICTS.length - 1,
-    text = `나 유행어 ${result.verdict.year}년${top ? " 최신 버전 나옴" : "에 멈춤"} ㅋㅋ 너는 몇 년도냐`,
+  const url = pageUrl() + encodeLink(seed, result.correct),
+    text = `나 10대 말 ${result.correct}/${result.total} 맞혀서 "${TYPES[result.type].grade}" 나옴 ㅋㅋ 너는?`,
     r = await shareLink(text, url);
   if (r === "copied") say("링크 복사됨. 친구한테 붙여넣으면 끝.");
   if (r === "manual") {
@@ -127,10 +126,10 @@ el("linkclose").onclick = () => el<HTMLDialogElement>("linkdlg").close();
 function home() {
   result = null;
   el("poster").append(canvas);
-  const index = friend?.index ?? 2;
-  el("title").textContent = friend ? `친구는 ${VERDICTS[index].year}년에 멈췄다.\n너는?` : "너의 유행어는\n몇 년도에 멈췄냐";
+  const correct = friend?.correct ?? 5;
+  el("title").textContent = friend ? `친구는 10대 말\n${correct}개 알아들었다. 너는?` : "너, 요즘 10대 말\n알아듣냐";
   el("start").textContent = friend ? "같은 문제로 붙기" : "판독 시작";
-  void paint({ index, verdict: VERDICTS[index], correct: 0, total: 10, friend: null, sample: true });
+  void paint({ type: typeFor(correct), correct, total: QUIZ_SIZE, friend: null, sample: true });
   show("home");
 }
 

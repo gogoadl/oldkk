@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>늙크크 판독기</title>
-<meta name="claude:search" content="유행어 10개의 뜻을 맞히면 내 유행어 감각이 몇 년도에 멈췄는지 알려 주는 퀴즈. 분홍 바탕에 그 시절 휴대폰 화면 모양의 결과 카드가 나오고, 친구에게 같은 문제를 보내 비교한다. 신조어 테스트, 밈 퀴즈, 세대 테스트, slang quiz.">
+<meta name="claude:search" content="요즘 10대가 쓰는 말 10개의 뜻을 맞히면 맞힌 개수에 따라 화석부터 찐 10대까지 여섯 가지 타입으로 판독해 주는 퀴즈. 분홍 바탕에 휴대폰 화면 모양의 결과 카드가 나오고, 친구에게 같은 문제를 보내 비교한다. 신조어 테스트, 10대 말 퀴즈, 밈 퀴즈, slang quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>:root{color-scheme:light;--pink:#ff5fa2;--ink:#19141c;--lcd:#d3f36b}
@@ -37,7 +37,7 @@ h1{font-size:clamp(36px,6.4vw,60px);white-space:pre-line}
 #msg{min-height:28px;margin:10px 0 18px;font-weight:600}
 h2{font-size:30px;margin-bottom:10px}
 #words{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
-#words li{display:grid;grid-template-columns:3em minmax(0,6.2em) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #19141c55;font-size:15px}
+#words li{display:grid;grid-template-columns:minmax(0,6.2em) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #19141c55;font-size:15px}
 #words b{font-size:17px}#words i{font-style:normal;font-weight:700}
 #words .miss i{background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}
 footer{padding:0 20px 30px;text-align:center;font-size:14px}
@@ -52,8 +52,8 @@ textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;bo
 </style></head><body>
 <main>
 <section id="home">
- <div><h1 id="title">너의 유행어는 몇 년도에 멈췄냐</h1>
-  <p class="lead">유행어 10개 뜻만 맞히면 돼요. 가입도 입력도 없고 1분이면 판독이 끝나요.</p>
+ <div><h1 id="title">너, 요즘 10대 말 알아듣냐</h1>
+  <p class="lead">요즘 10대가 쓰는 말 10개 뜻만 맞히면 돼요. 가입도 입력도 없고 1분이면 판독이 끝나요.</p>
   <button id="start" class="main">판독 시작</button></div>
  <div id="poster"><canvas id="card" role="img"></canvas></div>
 </section>
@@ -70,7 +70,7 @@ textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;bo
   <h2>정답 보기</h2><ul id="words"></ul></div>
 </section>
 </main>
-<footer>유행한 해는 대략이에요. 재미로만 봐주세요.</footer>
+<footer>뜻은 대략이에요. 재미로만 봐주세요.</footer>
 <dialog id="imgdlg"><p>이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p><img id="shot" alt="저장할 카드"><button id="imgclose" class="main">닫기</button></dialog>
 <dialog id="linkdlg"><label for="link">아래 글을 복사해서 보내세요</label><textarea id="link" readonly rows="4"></textarea><button id="linkclose" class="main">닫기</button></dialog>
 <script>
