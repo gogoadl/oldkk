@@ -18,6 +18,8 @@ let quiz: Question[] = [];
 let right: boolean[] = [];
 let result: CardView | null = null;
 let timer = 0;
+let clock = 0; // 문제마다 10초 제한
+const LIMIT = 10;
 let spin = 0;
 let streak = 0;
 
@@ -88,6 +90,7 @@ function ask() {
   el("stage").className = "";
   el("stamp").classList.remove("go");
   el("kind").textContent = KIND[q.kind];
+  startClock();
   el("word").textContent = q.kind === "meaning" ? q.word.word : q.kind === "chosung" ? chosung(q.word.word) : "";
   el("hint").textContent = HINT[q.kind];
   scene(q);
@@ -171,7 +174,29 @@ function segs() {
   }));
 }
 
-function answer(b: HTMLButtonElement, ok: boolean) {
+// 남은 시간 막대와 숫자. 다 되면 오답 처리
+function startClock() {
+  clearInterval(clock);
+  const end = performance.now() + LIMIT * 1000, sec = el("sec");
+  el("timebar").style.setProperty("--t", `${LIMIT}s`);
+  restart(el("timebar"), "run");
+  el("timer").className = "";
+  sec.textContent = String(LIMIT);
+  clock = window.setInterval(() => {
+    const left = Math.ceil((end - performance.now()) / 1000);
+    sec.textContent = String(Math.max(0, left));
+    el("timer").className = left <= 3 ? "hurry" : "";
+    if (left > 0) return;
+    clearInterval(clock);
+    const input = opts.querySelector("input");
+    if (input) input.disabled = true;
+    answer(null, false, true);
+  }, 100);
+}
+
+function answer(b: HTMLButtonElement | null, ok: boolean, late = false) {
+  clearInterval(clock);
+  el("timebar").classList.add("stop");
   const q = quiz[right.length];
   right.push(ok);
   for (const o of opts.querySelectorAll("button")) {
@@ -182,16 +207,16 @@ function answer(b: HTMLButtonElement, ok: boolean) {
   streak = ok ? streak + 1 : 0;
   el("combo").textContent = streak >= 2 ? `${streak}콤보` : "";
   if (streak >= 2) restart(el("combo"), "go");
-  el("stamp").textContent = pick(ok ? YAY : NAY);
+  el("stamp").textContent = late ? "타임 오버" : pick(ok ? YAY : NAY);
   restart(el("stamp"), "go");
-  if (!ok) b.classList.add("bad");
+  if (!ok) b?.classList.add("bad");
   else {
     const r = el("stage").getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 20 + streak * 8, 1 + streak * 0.1);
   }
   el("stage").className = ok ? "ok" : "no";
   const reveal = q.kind === "meaning" ? q.word.answer : q.word.word;
-  el("hint").textContent = ok ? "정답!" : `땡! 정답은 "${reveal}"`;
+  el("hint").textContent = ok ? "정답!" : `${late ? "시간 초과!" : "땡!"} 정답은 "${reveal}"`;
   if (q.kind !== "meaning") el("word").textContent = q.word.word;
   timer = window.setTimeout(() => right.length < quiz.length ? ask() : finish(), ok ? 1000 : 1500);
 }
@@ -253,6 +278,7 @@ el("again").onclick = () => {
 };
 el("quit").onclick = () => {
   clearTimeout(timer);
+  clearInterval(clock);
   home();
 };
 el("save").onclick = async () => {
@@ -289,6 +315,7 @@ function home() {
 
 function boot() {
   clearTimeout(timer);
+  clearInterval(clock);
   clearInterval(spin);
   friend = decodeLink(location.hash);
   home();
