@@ -1,5 +1,6 @@
 import { drawCard, type CardView } from "./card";
-import { QUIZ_SIZE, TYPES } from "./copy";
+import { QUIZ_SIZE, TYPES, WORDS } from "./copy";
+import { REDUCE, burst, celebrate } from "./fx";
 import { H, W, loadDrawnFonts } from "./pen";
 import { SEEDS, decodeLink, encodeLink, makeQuiz, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
@@ -17,13 +18,21 @@ let quiz: Question[] = [];
 let right: boolean[] = [];
 let result: CardView | null = null;
 let timer = 0;
+let spin = 0;
+
+// 애니메이션 클래스를 뺐다 다시 붙여 처음부터 재생한다
+const restart = (e: HTMLElement, cls: string) => {
+  e.classList.remove(cls);
+  void e.offsetWidth;
+  e.classList.add(cls);
+};
 
 const say = (t: string) => {
   msg.textContent = t;
 };
 
-const show = (id: "home" | "quiz" | "result") => {
-  for (const s of ["home", "quiz", "result"]) el(s).hidden = s !== id;
+const show = (id: "home" | "quiz" | "scan" | "result") => {
+  for (const s of ["home", "quiz", "scan", "result"]) el(s).hidden = s !== id;
   document.body.dataset.view = id;
   scrollTo(0, 0);
 };
@@ -48,11 +57,13 @@ function ask() {
   el("count").textContent = `${i + 1} / ${quiz.length}`;
   el("bar").style.width = `${i / quiz.length * 100}%`;
   el("word").textContent = q.word.word;
+  restart(el("word"), "pop");
   el("hint").textContent = "이 말 뜻은?";
   el("stage").className = "";
   opts.replaceChildren(...[...q.options, "모르겠음"].map((t, n) => {
     const b = document.createElement("button");
     b.textContent = t;
+    b.style.setProperty("--i", String(n));
     b.dataset.answer = String(t === q.word.answer);
     if (n === 4) b.className = "skip";
     b.onclick = () => answer(b, t === q.word.answer);
@@ -68,6 +79,10 @@ function answer(b: HTMLButtonElement, ok: boolean) {
     if (o.dataset.answer === "true") o.classList.add("good");
   }
   if (!ok) b.classList.add("bad");
+  else {
+    const r = el("stage").getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 28);
+  }
   el("stage").className = ok ? "ok" : "no";
   el("hint").textContent = ok ? "정답!" : `땡! 정답은 "${q.word.answer}"`;
   timer = window.setTimeout(() => right.length < quiz.length ? ask() : finish(), ok ? 850 : 1500);
@@ -76,8 +91,6 @@ function answer(b: HTMLButtonElement, ok: boolean) {
 function finish() {
   const correct = right.filter(Boolean).length;
   result = { type: typeFor(correct), correct, total: quiz.length, friend: friend?.correct ?? null, sample: false };
-  el("holder").append(canvas);
-  void paint(result);
   say("");
   el("words").replaceChildren(...quiz.map((q, i) => ({ q, ok: right[i] })).map(({ q, ok }) => {
     const li = document.createElement("li"), w = document.createElement("b"), a = document.createElement("span"), m = document.createElement("i");
@@ -88,7 +101,28 @@ function finish() {
     li.append(w, a, m);
     return li;
   }));
+  scan();
+}
+
+// 판독 중 연출: 단어가 슬롯머신처럼 돌다가 결과 카드가 뒤집히며 나온다
+function scan() {
+  show("scan");
+  restart(el("scanbar"), "go");
+  let k = 0;
+  spin = window.setInterval(() => {
+    el("scanword").textContent = quiz[k++ % quiz.length].word.word;
+  }, 90);
+  timer = window.setTimeout(reveal, REDUCE ? 0 : 1800);
+}
+
+function reveal() {
+  clearInterval(spin);
+  if (!result) return;
+  el("holder").append(canvas);
+  void paint(result);
   show("result");
+  restart(el("holder"), "reveal");
+  if (result.type >= 4) window.setTimeout(celebrate, 350);
 }
 
 el("start").onclick = () => begin(friend?.seed ?? Math.floor(Math.random() * SEEDS));
@@ -135,9 +169,17 @@ function home() {
 
 function boot() {
   clearTimeout(timer);
+  clearInterval(spin);
   friend = decodeLink(location.hash);
   home();
 }
+
+// 배경에 흐르는 단어. 두 번 이어 붙여서 -50% 이동이 끊김 없이 돈다
+el("bg").replaceChildren(...[0, 1, 2, 3].map((row) => {
+  const d = document.createElement("div"), line = WORDS.slice(row * 7).concat(WORDS.slice(0, row * 7)).map((w) => w.word).join("  ");
+  d.textContent = `${line}  ${line}  `;
+  return d;
+}));
 
 addEventListener("hashchange", boot);
 boot();
