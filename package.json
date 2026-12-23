@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:artifact": "node build.mjs --artifact",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
