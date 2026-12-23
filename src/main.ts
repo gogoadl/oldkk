@@ -19,6 +19,12 @@ let right: boolean[] = [];
 let result: CardView | null = null;
 let timer = 0;
 let spin = 0;
+let streak = 0;
+
+// 정답/오답 때 찍히는 도장
+const YAY = ["폼 미쳤다", "느좋", "야르", "완내스", "맛도리"];
+const NAY = ["샤갈", "밤티", "L을 가져가", "스불재", "억텐 금지"];
+const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 
 // 애니메이션 클래스를 뺐다 다시 붙여 처음부터 재생한다
 const restart = (e: HTMLElement, cls: string) => {
@@ -48,6 +54,8 @@ function begin(next: number) {
   seed = next;
   quiz = makeQuiz(seed);
   right = [];
+  streak = 0;
+  el("combo").textContent = "";
   show("quiz");
   ask();
 }
@@ -55,19 +63,35 @@ function begin(next: number) {
 function ask() {
   const i = right.length, q = quiz[i];
   el("count").textContent = `${i + 1} / ${quiz.length}`;
-  el("bar").style.width = `${i / quiz.length * 100}%`;
+  segs();
   el("word").textContent = q.word.word;
   restart(el("word"), "pop");
   el("hint").textContent = "이 말 뜻은?";
   el("stage").className = "";
+  el("stamp").classList.remove("go");
   opts.replaceChildren(...[...q.options, "모르겠음"].map((t, n) => {
     const b = document.createElement("button");
     b.textContent = t;
     b.style.setProperty("--i", String(n));
+    if (n < 4) {
+      const k = document.createElement("span");
+      k.className = "key";
+      k.textContent = "ABCD"[n];
+      b.prepend(k);
+    }
     b.dataset.answer = String(t === q.word.answer);
     if (n === 4) b.className = "skip";
     b.onclick = () => answer(b, t === q.word.answer);
     return b;
+  }));
+}
+
+// 스토리형 진행 막대: 푼 칸은 정답/오답 색, 지금 칸은 깜빡임
+function segs() {
+  el("segs").replaceChildren(...quiz.map((_, j) => {
+    const d = document.createElement("i");
+    d.className = j < right.length ? (right[j] ? "ok" : "no") : j === right.length ? "now" : "";
+    return d;
   }));
 }
 
@@ -78,14 +102,20 @@ function answer(b: HTMLButtonElement, ok: boolean) {
     o.disabled = true;
     if (o.dataset.answer === "true") o.classList.add("good");
   }
+  segs();
+  streak = ok ? streak + 1 : 0;
+  el("combo").textContent = streak >= 2 ? `${streak}콤보` : "";
+  if (streak >= 2) restart(el("combo"), "go");
+  el("stamp").textContent = pick(ok ? YAY : NAY);
+  restart(el("stamp"), "go");
   if (!ok) b.classList.add("bad");
   else {
     const r = el("stage").getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 28);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 20 + streak * 8, 1 + streak * 0.1);
   }
   el("stage").className = ok ? "ok" : "no";
   el("hint").textContent = ok ? "정답!" : `땡! 정답은 "${q.word.answer}"`;
-  timer = window.setTimeout(() => right.length < quiz.length ? ask() : finish(), ok ? 850 : 1500);
+  timer = window.setTimeout(() => right.length < quiz.length ? ask() : finish(), ok ? 1000 : 1500);
 }
 
 function finish() {
