@@ -4,7 +4,7 @@ import { burst, celebrate } from "./fx";
 import { H, W, loadDrawnFonts } from "./pen";
 import { SEEDS, chosung, decodeLink, encodeLink, makeQuiz, sameWord, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
-import { track } from "./stats";
+import { source, track } from "./stats";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = el<HTMLCanvasElement>("card");
@@ -204,7 +204,7 @@ function answer(b: HTMLButtonElement | null, ok: boolean, late = false) {
   el("timebar").classList.add("stop");
   const q = quiz[right.length];
   right.push(ok);
-  track("answer", { n: right.length, word: q.word.word, kind: q.kind, ok, late });
+  track("answer", { n: right.length, word: q.word.word, kind: q.kind, ok, late, skip: b?.textContent === "모르겠음" });
   for (const o of opts.querySelectorAll("button")) {
     o.disabled = true;
     if (o.dataset.answer === "true") o.classList.add("good");
@@ -343,4 +343,13 @@ el("ticker").firstElementChild!.textContent = `${tick}  ·  ${tick}  ·  `;
 
 addEventListener("hashchange", boot);
 boot();
-track("view", { vs: !!friend, ref: document.referrer ? new URL(document.referrer).hostname : "" });
+track("view", { vs: !!friend, ...source() });
+
+// 퀴즈 보기 버튼을 뺀 나머지 버튼과 링크 클릭을 기록한다 (보기 선택은 answer 이벤트로 따로 남음)
+document.addEventListener("click", (e) => {
+  const t = (e.target as Element).closest<HTMLElement>("button, a, summary");
+  if (!t || t.closest("#opts")) return;
+  const name = t.id || t.dataset.track || t.textContent?.trim().slice(0, 20) || "?";
+  const screen = document.querySelector<HTMLElement>("main > section:not([hidden])")?.id ?? "";
+  track("click", { name, screen });
+}, { capture: true });

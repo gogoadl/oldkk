@@ -36,7 +36,7 @@ npm run build   # dist/index.html 한 파일로 나온다
 두 웹 페이지(Cloudflare, GitHub Pages)에서 익명 이벤트(view, start, answer, finish, share, save, again)를 `https://oldkk.hyeonwoop-dev.workers.dev/api/e`로 보내고, Worker(`worker/index.ts`)가 D1 데이터베이스 `oldkk-stats`에 서비스(host)별로 저장한다. IP, 쿠키, 기기 식별자는 저장하지 않는다. 아티팩트와 로컬 파일로 연 페이지는 보내지 않는다.
 
 ```sh
-npm run stats   # 서비스별 방문·완료율, 날짜별 추이, 결과 타입 분포, 문제 타입·단어별 정답률, 유입 경로
+npm run stats   # 서비스별 방문·완료율, 날짜별 추이, 결과 타입 분포, 문제 타입·단어별 정답률, 버튼 클릭 순위, 유입 경로(카카오톡·인스타 등 앱, 사이트, utm_source), 유입별 완료율, 기기, 유입 경로
 ```
 
 테이블을 바꿀 때는 `migrations/`에 SQL을 추가하고 `npx wrangler d1 migrations apply oldkk-stats --remote`.

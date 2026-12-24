@@ -17,5 +17,19 @@ q "문제 타입별 정답률" "SELECT json_extract(data,'$.kind') 타입, COUNT
 q "단어별 정답률 (어려운 순)" "SELECT json_extract(data,'$.word') 단어, COUNT(*) 푼수,
   ROUND(100.0*SUM(json_extract(data,'$.ok'))/COUNT(*),1) 정답률
   FROM events WHERE event='answer' GROUP BY 1 ORDER BY 3, 2 DESC"
-q "유입 경로" "SELECT host, json_extract(data,'$.ref') 유입, SUM(json_extract(data,'$.vs')) 친구링크, COUNT(*) 방문
-  FROM events WHERE event='view' GROUP BY 1,2 ORDER BY 4 DESC LIMIT 20"
+q "버튼 클릭 순위" "SELECT host, json_extract(data,'$.screen') 화면, json_extract(data,'$.name') 버튼, COUNT(*) 클릭
+  FROM events WHERE event='click' GROUP BY 1,2,3 ORDER BY 1, 4 DESC"
+q "모르겠음 선택 수" "SELECT host, SUM(json_extract(data,'$.skip')) 모르겠음, COUNT(*) 답변 FROM events WHERE event='answer' GROUP BY 1"
+q "공유 방법" "SELECT host, json_extract(data,'$.how') 방법, COUNT(*) 수 FROM events WHERE event='share' GROUP BY 1,2 ORDER BY 3 DESC"
+q "유입 경로 (앱 · 사이트 · utm)" "SELECT host,
+  COALESCE(NULLIF(json_extract(data,'$.utm'),''), NULLIF(json_extract(data,'$.app'),''), NULLIF(json_extract(data,'$.ref'),''), '직접 입력/알 수 없음') 유입,
+  SUM(json_extract(data,'$.vs')) 친구링크, COUNT(*) 방문
+  FROM events WHERE event='view' GROUP BY 1,2 ORDER BY 1, 4 DESC LIMIT 40"
+q "유입별 완료율" "WITH v AS (SELECT sid, host,
+  COALESCE(NULLIF(json_extract(data,'$.utm'),''), NULLIF(json_extract(data,'$.app'),''), NULLIF(json_extract(data,'$.ref'),''), '직접 입력/알 수 없음') src
+  FROM events WHERE event='view')
+  SELECT v.host, v.src 유입, COUNT(DISTINCT v.sid) 방문, COUNT(DISTINCT f.sid) 완료,
+  ROUND(100.0*COUNT(DISTINCT f.sid)/COUNT(DISTINCT v.sid),1) 완료율, COUNT(DISTINCT s.sid) 공유
+  FROM v LEFT JOIN events f ON f.sid=v.sid AND f.event='finish' LEFT JOIN events s ON s.sid=v.sid AND s.event='share'
+  GROUP BY 1,2 ORDER BY 1, 3 DESC"
+q "기기" "SELECT host, json_extract(data,'$.device') 기기, COUNT(*) 방문 FROM events WHERE event='view' GROUP BY 1,2"

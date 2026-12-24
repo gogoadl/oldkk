@@ -4,7 +4,7 @@ interface Env {
   DB: D1Database;
 }
 
-const EVENTS = new Set(["view", "start", "answer", "finish", "share", "save", "again"]);
+const EVENTS = new Set(["view", "start", "answer", "finish", "share", "save", "again", "click"]);
 // 통계를 받는 사이트. 다른 곳에서 보낸 건 버린다
 const HOSTS = new Set(["oldkk.hyeonwoop-dev.workers.dev", "gogoadl.github.io", "localhost", "127.0.0.1"]);
 
