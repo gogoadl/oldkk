@@ -17,7 +17,9 @@ q "문제 타입별 정답률" "SELECT json_extract(data,'$.kind') 타입, COUNT
 q "단어별 정답률 (어려운 순)" "SELECT json_extract(data,'$.word') 단어, COUNT(*) 푼수,
   ROUND(100.0*SUM(json_extract(data,'$.ok'))/COUNT(*),1) 정답률
   FROM events WHERE event='answer' GROUP BY 1 ORDER BY 3, 2 DESC"
-q "버튼 클릭 순위" "SELECT host, json_extract(data,'$.screen') 화면, json_extract(data,'$.name') 버튼, COUNT(*) 클릭
+q "버튼 클릭 순위" "SELECT host, json_extract(data,'$.screen') 화면, CASE json_extract(data,'$.name') WHEN 'start' THEN '판독 시작' WHEN 'quit' THEN '그만' WHEN 'share' THEN '친구도 판독하기'
+  WHEN 'save' THEN '카드 저장' WHEN 'again' THEN '다른 문제로 다시' WHEN 'dict-title' THEN '신조어 사전 펼치기'
+  WHEN 'imgclose' THEN '이미지 닫기' WHEN 'linkclose' THEN '링크 닫기' ELSE json_extract(data,'$.name') END 버튼, COUNT(*) 클릭
   FROM events WHERE event='click' GROUP BY 1,2,3 ORDER BY 1, 4 DESC"
 q "모르겠음 선택 수" "SELECT host, SUM(json_extract(data,'$.skip')) 모르겠음, COUNT(*) 답변 FROM events WHERE event='answer' GROUP BY 1"
 q "공유 방법" "SELECT host, json_extract(data,'$.how') 방법, COUNT(*) 수 FROM events WHERE event='share' GROUP BY 1,2 ORDER BY 3 DESC"
