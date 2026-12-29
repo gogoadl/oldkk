@@ -18,6 +18,17 @@ export function track(event: string, data?: Record<string, unknown>) {
   }
 }
 
+// 지금까지 판독받은 사람 수. 못 불러오면 0
+export async function tested(): Promise<number> {
+  if (!on) return 0;
+  try {
+    const r = await fetch(ENDPOINT.replace("/api/e", "/api/count"));
+    return r.ok ? Number(((await r.json()) as { tested: number }).tested) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 // 유입 경로: 어느 사이트/앱에서 왔는지. 전체 user agent는 보내지 않고 앱 이름만 뽑는다
 const APPS: [RegExp, string][] = [
   [/KAKAOTALK/i, "카카오톡"], [/Instagram/i, "인스타그램"], [/Barcelona|Threads/i, "스레드"],

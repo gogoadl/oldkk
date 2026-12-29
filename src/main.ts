@@ -4,7 +4,7 @@ import { burst, celebrate } from "./fx";
 import { H, W, loadDrawnFonts } from "./pen";
 import { SEEDS, chosung, decodeLink, encodeLink, makeQuiz, sameWord, typeFor, type Question } from "./quiz";
 import { pageUrl, saveImage, shareLink } from "./share";
-import { source, track } from "./stats";
+import { source, tested, track } from "./stats";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = el<HTMLCanvasElement>("card");
@@ -344,6 +344,11 @@ el("ticker").firstElementChild!.textContent = `${tick}  ·  ${tick}  ·  `;
 addEventListener("hashchange", boot);
 boot();
 track("view", { vs: !!friend, ...source() });
+void tested().then((n) => {
+  if (!n) return;
+  el("tested").textContent = `지금까지 ${n.toLocaleString("ko-KR")}명 판독 완료`;
+  el("tested").hidden = false;
+});
 
 // 퀴즈 보기 버튼을 뺀 나머지 버튼과 링크 클릭을 기록한다 (보기 선택은 answer 이벤트로 따로 남음)
 document.addEventListener("click", (e) => {

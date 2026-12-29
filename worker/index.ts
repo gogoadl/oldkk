@@ -10,7 +10,7 @@ const HOSTS = new Set(["oldkk.hyeonwoop-dev.workers.dev", "gogoadl.github.io", "
 
 const cors = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin ?? "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   Vary: "Origin",
 });
@@ -18,8 +18,13 @@ const cors = (origin: string | null) => ({
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname !== "/api/e") return env.ASSETS.fetch(req);
     const origin = req.headers.get("Origin");
+    // 끝까지 판독받은 사람 수. 한 번 방문해서 여러 번 풀어도 한 명으로 센다. 로컬 테스트는 뺀다
+    if (url.pathname === "/api/count" && req.method === "GET") {
+      const row = await env.DB.prepare("SELECT COUNT(DISTINCT sid) AS n FROM events WHERE event = 'finish' AND host NOT IN ('localhost', '127.0.0.1')").first<{ n: number }>();
+      return Response.json({ tested: row?.n ?? 0 }, { headers: { ...cors(origin), "Cache-Control": "public, max-age=60" } });
+    }
+    if (url.pathname !== "/api/e") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (req.method !== "POST") return new Response("POST only", { status: 405 });
     const host = origin ? new URL(origin).hostname : "";
