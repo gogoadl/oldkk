@@ -317,8 +317,8 @@ function home() {
   result = null;
   el("poster").append(canvas);
   const correct = friend?.correct ?? 5;
-  el("title").replaceChildren(...friend ? ["친구는 10대 말\n", mark(`${correct}개`), " 알아들었다.\n너는?"] : ["너, 요즘 ", mark("10대 말"), "\n알아듣냐"]);
-  el("start").textContent = friend ? "같은 문제로 붙기" : "판독 시작";
+  el("title").replaceChildren(...friend ? ["친구분은 신조어\n", mark(`${correct}개`), " 맞히셨습니다.\n고객님은요?"] : ["죄송하지만,\n", mark("화석"), "이실 수도\n있습니다"]);
+  el("start").textContent = friend ? "같은 문제로 정중히 붙기" : "정중히 판독 받기";
   void paint({ type: typeFor(correct), correct, total: QUIZ_SIZE, friend: null, sample: true });
   show("home");
 }
@@ -338,7 +338,7 @@ el("bg").replaceChildren(...[0, 1, 2, 3].map((row) => {
   return d;
 }));
 
-const tick = ["지금 판독 중", ...WORDS.map((w) => w.word)].join("  ·  ");
+const tick = ["지금 정중히 판독 중", ...WORDS.map((w) => w.word)].join("  ·  ");
 el("ticker").firstElementChild!.textContent = `${tick}  ·  ${tick}  ·  `;
 
 addEventListener("hashchange", boot);

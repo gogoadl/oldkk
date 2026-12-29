@@ -270,6 +270,6 @@ export function drawCard(c: HTMLCanvasElement, v: CardView): string {
     : v.correct > f ? `친구는 ${f}개. 내가 ${gap}개 더 앎`
     : `친구는 ${f}개. 내가 ${gap}개 덜 앎`;
   p.text(versus, W / 2, 1676, 62, { weight: 700, color: LCD, align: "center", max: 860 });
-  p.text("너는 요즘 10대 말 알아듣냐", W / 2, 1830, 42, { color: MUTE, align: "center" });
+  p.text("죄송하지만, 화석이실 수도 있습니다", W / 2, 1830, 42, { color: MUTE, align: "center" });
   return `${t.grade}. ${v.total}개 중 ${v.correct}개 맞힘. ${t.line}. ${f === null ? "" : versus}`;
 }
