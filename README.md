@@ -4,7 +4,7 @@
 
 웹 페이지:
 
-- https://oldkk.hyeonwoop-dev.workers.dev/ (Cloudflare Workers. 레포가 Cloudflare에 연결돼 있어 master에 푸시하면 자동 빌드/배포. 직접 배포는 `npm run deploy`)
+- https://oldkk.yogitok.com/ (대표 주소. Cloudflare Workers. 예전 주소 https://oldkk.hyeonwoop-dev.workers.dev/ 도 계속 열린다. 레포가 Cloudflare에 연결돼 있어 master에 푸시하면 자동 빌드/배포. 직접 배포는 `npm run deploy`)
 - https://gogoadl.github.io/oldkk/ (GitHub Pages. master에 푸시하면 자동 배포)
 
 원래 Claude 아티팩트로 만들어졌다: https://claude.ai/artifact/WkFmniafSY7KNQAZdwdsci. 아티팩트용은 `npm run build:artifact`로 빌드한다(공유 링크가 아티팩트 주소를 가리킴).
@@ -33,7 +33,7 @@ npm run build   # dist/index.html 한 파일로 나온다
 
 ## 이용 통계
 
-두 웹 페이지(Cloudflare, GitHub Pages)에서 익명 이벤트(view, start, answer, finish, share, save, again)를 `https://oldkk.hyeonwoop-dev.workers.dev/api/e`로 보내고, Worker(`worker/index.ts`)가 D1 데이터베이스 `oldkk-stats`에 서비스(host)별로 저장한다. IP, 쿠키, 기기 식별자는 저장하지 않는다. 첫 화면의 "지금까지 N명 판독 완료"는 `GET /api/count`가 finish 이벤트를 방문(sid) 단위로 센 값이다. 아티팩트와 로컬 파일로 연 페이지는 보내지 않는다.
+두 웹 페이지(Cloudflare, GitHub Pages)에서 익명 이벤트(view, start, answer, finish, share, save, again)를 `https://oldkk.yogitok.com/api/e`로 보내고, Worker(`worker/index.ts`)가 D1 데이터베이스 `oldkk-stats`에 서비스(host)별로 저장한다. IP, 쿠키, 기기 식별자는 저장하지 않는다. 첫 화면의 "지금까지 N명 판독 완료"는 `GET /api/count`가 finish 이벤트를 방문(sid) 단위로 센 값이다. 아티팩트와 로컬 파일로 연 페이지는 보내지 않는다.
 
 ```sh
 npm run stats   # 서비스별 방문·완료율, 날짜별 추이, 결과 타입 분포, 문제 타입·단어별 정답률, 버튼 클릭 순위, 유입 경로(카카오톡·인스타 등 앱, 사이트, utm_source), 유입별 완료율, 기기, 유입 경로

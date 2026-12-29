@@ -15,7 +15,7 @@ const { outputFiles } = await build({
 const js = outputFiles[0].text.trimEnd();
 
 // 두 배포(Cloudflare, GitHub Pages)가 같은 내용이라 대표 주소 하나를 정한다
-const canon = "https://oldkk.hyeonwoop-dev.workers.dev/";
+const canon = "https://oldkk.yogitok.com/";
 // 검색엔진용 구조화 데이터(JSON-LD). 정답이 드러나지 않게 단어 목록은 넣지 않는다
 const jsonld = JSON.stringify({
   "@context": "https://schema.org",

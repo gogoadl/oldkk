@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "oldkk",
+  // 대표 주소. 예전 workers.dev 주소도 계속 열리게 둔다
+  "routes": [{ "pattern": "oldkk.yogitok.com", "custom_domain": true }],
+  "workers_dev": true,
   "compatibility_date": "2026-12-17",
   "observability": {
     "enabled": true
