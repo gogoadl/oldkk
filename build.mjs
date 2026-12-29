@@ -37,7 +37,7 @@ const html = (await readFile("index.html", "utf8")).replace("/*BUNDLE*/", () => 
   .replaceAll("%CANON%", canon)
   .replace("%JSONLD%", () => jsonld)
   // 아티팩트에서는 애드센스를 뺀다
-  .replace(process.argv.includes("--artifact") ? /<script async src="https:\/\/pagead2[^\n]*\n/ : "", "");
+  .replace(process.argv.includes("--artifact") ? /<script>\/\* 광고 코드는[^\n]*\n/ : "", "");
 await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);
 // og.png 같은 정적 파일
