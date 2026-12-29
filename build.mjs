@@ -14,43 +14,27 @@ const { outputFiles } = await build({
 });
 const js = outputFiles[0].text.trimEnd();
 
-// 검색엔진용: 신조어 사전 HTML과 구조화 데이터(JSON-LD)를 문제 데이터에서 만든다
-const copy = await build({ entryPoints: ["src/copy.ts"], bundle: true, format: "esm", write: false });
-const { WORDS } = await import(`data:text/javascript;base64,${Buffer.from(copy.outputFiles[0].text).toString("base64")}`);
-const esc = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const dict = WORDS.map((w) => `<div><dt>${esc(w.word)}</dt><dd>${esc(w.answer)}</dd></div>`).join("");
 // 두 배포(Cloudflare, GitHub Pages)가 같은 내용이라 대표 주소 하나를 정한다
 const canon = "https://oldkk.hyeonwoop-dev.workers.dev/";
+// 검색엔진용 구조화 데이터(JSON-LD). 정답이 드러나지 않게 단어 목록은 넣지 않는다
 const jsonld = JSON.stringify({
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebApplication",
-      name: "늙크크 판독기",
-      alternateName: "신조어 테스트",
-      url: canon,
-      description: "요즘 10대가 쓰는 신조어 10문제로 화석부터 찐 10대까지 판독하는 무료 신조어 퀴즈",
-      applicationCategory: "GameApplication",
-      operatingSystem: "Web",
-      inLanguage: "ko",
-      isAccessibleForFree: true,
-      image: `${canon}og.png`,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
-    },
-    {
-      "@type": "DefinedTermSet",
-      name: "2026 신조어 사전",
-      inLanguage: "ko",
-      hasDefinedTerm: WORDS.map((w) => ({ "@type": "DefinedTerm", name: w.word, description: w.answer })),
-    },
-  ],
+  "@type": "WebApplication",
+  name: "늙크크 판독기",
+  alternateName: "신조어 테스트",
+  url: canon,
+  description: "요즘 10대가 쓰는 신조어 10문제로 화석부터 찐 10대까지 판독하는 무료 신조어 퀴즈",
+  applicationCategory: "GameApplication",
+  operatingSystem: "Web",
+  inLanguage: "ko",
+  isAccessibleForFree: true,
+  image: `${canon}og.png`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
 }).replace(/</g, "\\u003c");
 // 링크 미리보기(OG) 태그에 들어갈 배포 주소. 끝에 / 포함
 const site = process.env.SITE_URL || "https://gogoadl.github.io/oldkk/";
 const html = (await readFile("index.html", "utf8")).replace("/*BUNDLE*/", () => js).replaceAll("%SITE%", site)
   .replaceAll("%CANON%", canon)
-  .replace("%DICT%", () => dict)
-  .replace("%COUNT%", String(WORDS.length))
   .replace("%JSONLD%", () => jsonld);
 await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);

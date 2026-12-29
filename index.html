@@ -170,14 +170,6 @@ mark{display:inline-block;margin:.06em 0;padding:0 .14em;border:3px solid #000;b
 #words li{align-items:center;padding:10px 14px;border:2px solid #000;border-radius:14px;background:#fff;box-shadow:4px 4px 0 #000}
 #words i,#words .miss i{padding:2px 10px;border-radius:99px;background:var(--lcd);color:var(--ink);font-size:13px}
 #words .miss i{background:var(--ink);color:#fff}
-#dict{max-width:1000px;margin:0 auto 28px;padding:0 20px;position:relative;z-index:1}
-#dict details{background:#fff;border:3px solid #000;border-radius:18px;box-shadow:6px 6px 0 #000;padding:6px 20px}
-#dict summary{cursor:pointer;padding:12px 0;font:400 22px/1.3 "Black Han Sans","Noto Sans CJK KR",sans-serif}
-#dict p{margin:0 0 12px}
-#dict dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin:0 0 16px}
-#dict dl div{border-top:2px solid #19141c22;padding-top:6px}
-#dict dt{font-weight:700}#dict dd{margin:0;font-size:15px}
-body[data-view=quiz] #dict,body[data-view=scan] #dict{display:none}
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);color:var(--ink)}
 dialog p{margin:0 0 10px}
 dialog img{width:100%;max-height:66vh;object-fit:contain;display:block;margin-bottom:12px;border:1px solid var(--ink)}
@@ -221,7 +213,6 @@ textarea{display:block;width:100%;font:inherit;margin:8px 0 14px;padding:10px;bo
   <h2>정답 보기</h2><ul id="words"></ul></div>
 </section>
 </main>
-<section id="dict" aria-labelledby="dict-title"><details><summary id="dict-title">2026 신조어 사전 %COUNT%개 (정답 스포 주의)</summary><p>늙크크 판독기에 나오는 요즘 10대 신조어와 뜻이에요. 퀴즈를 먼저 풀고 보세요.</p><dl>%DICT%</dl></details></section>
 <footer>뜻은 대략이에요. 재미로만 봐주세요. 서비스 개선을 위해 개인 정보 없는 익명 이용 통계만 모아요.</footer>
 <dialog id="imgdlg"><p>이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p><img id="shot" alt="저장할 카드"><button id="imgclose" class="main">닫기</button></dialog>
 <dialog id="linkdlg"><label for="link">아래 글을 복사해서 보내세요</label><textarea id="link" readonly rows="4"></textarea><button id="linkclose" class="main">닫기</button></dialog>
